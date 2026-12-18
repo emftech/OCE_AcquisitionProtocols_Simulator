@@ -47,6 +47,14 @@ Developed in the undergraduate thesis of **Estéfano Machado Ferrer**, under the
 
 `SBM_Aux.mlx` holds auxiliary SBM timing calculations.
 
+## Study code of the validation study
+
+The simulations of the validation study (simulations matched to swept-source and spectral-domain OCT experiments, manuscript in preparation) are documented in **[docs/STUDY_DESIGN.md](docs/STUDY_DESIGN.md)**: the four stages of the work, the two studies, the protocol definitions (MB, point-wise raster MB, raster BM, SBM), the shared processing settings, and a script-by-script map to the manuscript items.
+
+- `Batch_Simulations/`: simulation set A (matched to the swept-source OCT), set B (`*_SDOCT_Closeout*`, matched to the spectral-domain OCT), the measured-medium and raster runs (`*_30_11_2026*`), raster BM synthesis with a free-running drive, and the stiff-inclusion runs.
+- `JBO_Study/`: re-estimation with the 1.3 mm kernel and the 1.5-5 mm background region, metrics of the measured-medium and stiff-inclusion sets, simulated map figures, SBM parameter check.
+- `jbo_paths.m`: locations of the simulation outputs and, where needed, of the experimental data and the companion repository (set with environment variables or edit the placeholders).
+
 ## Repository layout
 
 ```

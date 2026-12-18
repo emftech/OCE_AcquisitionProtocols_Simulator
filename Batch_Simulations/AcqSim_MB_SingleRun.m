@@ -31,10 +31,11 @@ GT_SpeedMap = W.GT_SpeedMap; Bkg_Mask = W.Bkg_Mask; Inc_Mask = W.Inc_Mask; Ann_M
 
 %% Output folder
 exp_type = "Quasi_Harmonic_Ideal";
-run_path = fullfile(cfg.results_path, "Multimeridian_MB", "Cylindrical", "Quasi_Harmonic", ...
+medLabel = "Cylindrical"; if isfield(cfg, "MediumLabel"), medLabel = string(cfg.MediumLabel); end
+run_path = fullfile(cfg.results_path, "Multimeridian_MB", medLabel, "Quasi_Harmonic", ...
     sprintf("%d Meridians", Number_Meridians), sprintf("%s_%dus", exp_type, T_us));
 if ~isfolder(run_path), mkdir(run_path); end
-tagExc = sprintf("%dusExc_QH_Cylindrical", T_us);
+tagExc = sprintf("%dusExc_QH_%s", T_us, medLabel);
 
 %% Acquisition vectors (Multimeridian MB)
 nFrames = 1;

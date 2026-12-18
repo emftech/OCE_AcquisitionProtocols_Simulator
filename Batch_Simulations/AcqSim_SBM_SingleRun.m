@@ -39,15 +39,20 @@ GT_SpeedMap = W.GT_SpeedMap; Bkg_Mask = W.Bkg_Mask; Inc_Mask = W.Inc_Mask; Ann_M
 %% SBM protocol parameters (log rules)
 nAscans = cfg.SBM.nAscans;
 nFrames = P;                                   % N_F = P
-phaseStepSamples = cfg.SBM.N_P * P / nFrames;  % N_phi = 4
 nTurnSamples = ceil((nAscans + cfg.SBM.MinTurn)/P)*P - nAscans;
+if isfield(cfg.SBM, 'Geometry')                % SD-OCT close-out (29-11-2026): per-period geometry
+    g = cfg.SBM.Geometry([cfg.SBM.Geometry.T_us] == T_us);
+    nAscans = g.nAscans; nTurnSamples = g.nTurnSamples; nFrames = g.nFrames;
+end
+phaseStepSamples = cfg.SBM.N_P * P / nFrames;  % N_phi
 ExcPulseWidth = cfg.SBM.ExcPulseWidth;
 AcqPulseWidth = cfg.SBM.AcqPulseWidth;
 startDelay_samples = P - ExcPulseWidth;        % thesis: 47 = 57 - 10
 
 %% Output folder
-exp_type = "Harmonic_Ideal_Cylindrical";
-prop_type_medium = 'Cylindrical';
+medLabel = "Cylindrical"; if isfield(cfg, "MediumLabel"), medLabel = string(cfg.MediumLabel); end
+exp_type = "Harmonic_Ideal_" + medLabel;
+prop_type_medium = char(medLabel);
 pattern_path = sprintf("%d_Ascans_%d_BScans_%d_TurnSamples", nAscans, nBscans, nTurnSamples);
 run_path = fullfile(cfg.results_path, "SBM", pattern_path, sprintf("%s_%dus", exp_type, T_us));
 if ~isfolder(run_path), mkdir(run_path); end
@@ -66,8 +71,13 @@ close all force;
     nTurnSamples, T_excitation, Ts_OCT);
 
 %% Recovery (Doppler / accumulated-phase compensation)
+if isfield(cfg.SBM, 'LinearOffsets') && cfg.SBM.LinearOffsets   % 29-11-2026 test variant
+    [Acq_Phase_Matrix, Recovered_Frames] = Recovery_fromSampledFrames_SBM_Linear( ...
+        nTurnSamples, T_excitation, Ts_OCT, nFrames, SampledFrames_raw, phaseStepSamples);
+else
 [Acq_Phase_Matrix, Recovered_Frames] = Recovery_fromSampledFrames_SBM( ...
     nTurnSamples, T_excitation, Ts_OCT, nFrames, SampledFrames_raw, phaseStepSamples);
+end
 Recovered_Frames = flipud(Recovered_Frames);
 
 %% Interpolation to a square grid
@@ -208,7 +218,7 @@ AcqSim_WriteVideo(WavePropSim_3DMat_Unblanked, xi, yi, ...
     sprintf('Interpolated frames for 2D PG - SBM - %d \\mus%s', T_us, sfx), fullfile(run_path, "InterpFrames_" + tagV), vmask(vopt, NearI));
 f = figure('Visible','off','Color','w','Position',[100 100 1500 420]);
 tiledlayout(f, 1, 3, 'TileSpacing', 'compact');
-ax = nexttile; imagesc(ax, xs, y_desc, Acq_Phase_Matrix); set(ax,'YDir','normal'); axis(ax,'image');
+ax = nexttile; imagesc(ax, xs, y_desc, Acq_Phase_Matrix); set(ax,'YDir',AcqSim_DisplayYDir()); axis(ax,'image');
 colormap(ax, hsv); clim(ax, [-pi pi]); colorbar(ax);
 title(ax, 'Accumulated acquisition phase', 'FontWeight', 'bold'); xlabel(ax,'x [mm]'); ylabel(ax,'y [mm]');
 ax = nexttile; iy = ceil(nBscans/2); ST = squeeze(Recovered_Blanked(iy,:,:)).'; lim = prctile(abs(ST(isfinite(ST))),97);

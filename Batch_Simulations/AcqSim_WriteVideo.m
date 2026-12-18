@@ -31,7 +31,7 @@ function AcqSim_WriteVideo(V, x_mm, y_mm, ttl, filebase, opts)
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 if nargin < 6, opts = struct(); end
 if ~isfield(opts, 'Transpose'), opts.Transpose = false; end
-if ~isfield(opts, 'YDir'),      opts.YDir = 'normal'; end
+if ~isfield(opts, 'YDir'),      opts.YDir = AcqSim_DisplayYDir(); end
 if ~isfield(opts, 'FrameStep'), opts.FrameStep = 1; end
 if ~isfield(opts, 'FrameRate'), opts.FrameRate = 15; end
 if ~isfield(opts, 'dt_s'),      opts.dt_s = []; end
