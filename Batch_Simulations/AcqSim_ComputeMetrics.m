@@ -30,6 +30,13 @@ for k = 1:numel(fn)
     M.Bkg     = roi_stats(E, Bkg_Mask, c_ref);
     M.Annulus = roi_stats(E, Ann_Mask, c_ref);
     M.FarField = roi_stats(E, Far_Mask, c_ref);
+    if any(Inc_Mask(:))   % non-cylindrical media (SD-OCT close-out, 29-11-2026)
+        IncE = imresize(logical(Inc_Mask), size(E), 'nearest'); BkgE = imresize(logical(Bkg_Mask), size(E), 'nearest');
+        c_inc = mode(round(GT_SpeedMap(Inc_Mask), 6));
+        [~, M.CNR] = evalc('Compute_CNR_Masks(E, IncE, BkgE)');
+        M.Inclusion = roi_stats(E, IncE, c_inc);
+        M.Contrast = struct('GT', c_inc / c_ref, 'Measured', M.Inclusion.mean / mean(E(BkgE & isfinite(E))));
+    end
     Metrics.(fn{k}) = M;
 end
 end

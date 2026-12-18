@@ -13,3 +13,9 @@ Results/
 # OS
 .DS_Store
 *.gif
+# Generated report artefacts (rebuild with Build_Report / Build_Deck)
+Reports/**/*.pptx
+Reports/**/*.aux
+Reports/**/*.log
+Reports/**/*.out
+Reports/**/*.toc
